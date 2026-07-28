@@ -6,7 +6,7 @@ seeds=1
 
 dest_dirs=NULL
 
-source("../settings_daily.R")
+source("../settings.R")
 
 for (dir_no in 1:n_slaves)
   for (seed in seeds)

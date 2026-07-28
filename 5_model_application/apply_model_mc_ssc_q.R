@@ -88,7 +88,7 @@ apply_model_mc=function(gauge_name="B1",subset_preds=NULL,nrealisations=100,q_co
   
   if (is.null(qrf_model_discharge_arg) || 
       !is.na(qrf_model_discharge_arg[1])) qrf_model_discharge = qrf_model_discharge_arg     #if function arguments are given, use them instead of global variables
-  if (!is.na(qrf_model_ssc_arg[1]))       qrf_model_ssc       = qrf_model_ssc_arg
+  if (is.null(qrf_model_ssc_arg) || !is.na(qrf_model_ssc_arg[1]))       qrf_model_ssc       = qrf_model_ssc_arg
 
   #reduce number of realizations to multiple of number of discharge models to ensure equal shares
     nrealisations = max(which(
@@ -169,7 +169,7 @@ apply_model_mc=function(gauge_name="B1",subset_preds=NULL,nrealisations=100,q_co
 
   #reference vectors to columns to match the same order as in the training data for the forest-models (needed by *Forest :-[)
 	ssc_model_column_indices=which(names(mydata_predict) %in% dimnames(qrf_model_ssc[[1]]$importance)      [[1]]) 
-	q_model_column_indices  =which(names(mydata_predict) %in% dimnames(qrf_model_discharge[[1]]$importance)[[1]]) 
+if(!is.na(qrf_model_discharge_arg))	q_model_column_indices  =which(names(mydata_predict) %in% dimnames(qrf_model_discharge_arg[[1]]$importance)[[1]]) 
 
 
   discharge=mydata_predict$discharge    #save discharge in any case
@@ -339,7 +339,7 @@ apply_model_mc=function(gauge_name="B1",subset_preds=NULL,nrealisations=100,q_co
 		} else {
 		headerline=F
 		}
-# write.table(cbind(flood_numbering$no[subset_periods[j]],mean(sed_sums),t(t.test(sed_sums, conf.level = q_conf)$conf.int[1:2])), file = paste(file_prefix,".txt",sep=""), append = T, quote = F,row.names=F,col.names=headerline,sep="\t")
+
 # Alex		a=1-q_conf  # former version, now:
     a=0.05            # use always 0.95 conf. limits of the mean! (this step has nothing to do with the step that determines the random quantile!	
 		ci_lo=mean(sed_sums)-qt(1-a/2,length(sed_sums)-1)*sd(sed_sums)		#lower confidence limit

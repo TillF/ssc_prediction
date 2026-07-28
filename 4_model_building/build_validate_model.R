@@ -25,7 +25,7 @@ doplot=FALSE
 }
 
 # load training data
-  load(file=paste("../3_predictor_generation/ancillary_data_",tres,"_train_",response_variable,".RData",sep=""))     #load training data
+  load(file=paste("../2_predictor_generation/ancillary_data_",tres,"_train_",response_variable,".RData",sep=""))     #load training data
   print("predictor data loaded"); flush.console()
   response_var_index=which(names(mydata_training)==response_variable)  #get index to ssc or discharge-column
   dontuse=c(response_var_index, which(names(mydata_training)=="datenum"))  #get indeces to columns not to use in regression (i.e. date and response variable)

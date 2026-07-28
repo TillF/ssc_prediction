@@ -69,10 +69,9 @@
     {
       print("computing rate of change in discharge...")
       time_lag=3;               #time to use for observing discharge before and after (in timesteps)
-      mean_q_before  = filter(mydata[,"discharge"], filter=c(rep(0, time_lag), rep(1/(time_lag+1), time_lag+1)), sides = 2)
+      mean_q_before  = stats::filter(mydata[,"discharge"], filter=c(rep(0, time_lag), rep(1/(time_lag+1), time_lag+1)), sides = 2)
       mean_q_after   = c(mean_q_before[-(1:3)], rep(NA,3))
       limb_dec       = (mean_q_after-mean_q_before)/time_lag;  #numerical expression for rate of change in discharge (>0, rising, <0 falling) change per time step (5-min)
-#      mydata = cbind(mydata, as.data.frame(limb_dec))
       mydata = cbind(mydata, data.frame(limb_dec=limb_dec))
     }
 

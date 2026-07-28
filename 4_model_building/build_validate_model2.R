@@ -1,5 +1,5 @@
 build_validate_model=function(response_variable, tres, model_type, importance = FALSE, ntree = 1000, mtrybest="tune", doplot=FALSE,
-            dontuse_cols="datenum", n_valid_periods = 5, replaceNAs=FALSE, plotWhiskers=FALSE, OOB=TRUE, do_identify=FALSE)
+            dontuse_cols="datenum", n_valid_periods = 5, replaceNAs=FALSE, plotWhiskers=FALSE, OOB=TRUE, do_identify=FALSE, logplot=FALSE)
 {
 #  response_variable="ssc"         #name of response variable
 #  tres = 5                        #temporal resolution of time series [min]
@@ -29,7 +29,7 @@ set.seed(1)                        #enable reproducability
  if (model_type!="RF")
     library(quantregForest)
 # load training data
-  load(file=paste("../3_predictor_generation/ancillary_data_",tres,"_train_",response_variable,".RData",sep=""))     #load training data
+  load(file=paste("../2_predictor_generation/ancillary_data_",tres,"_train_",response_variable,".RData",sep=""))     #load training data
   print("predictor data loaded"); flush.console()
   if (!identical(dontuse_cols,"datenum"))
     mydata_training = mydata_training[,!grepl(paste(setdiff(dontuse_cols,"datenum"),collapse="|"), names(mydata_training))]  #remove disabled columns
@@ -62,7 +62,7 @@ set.seed(1)                        #enable reproducability
 
 if (mtrybest=="tune")   #tune mtry-parameter for randomForest
   {
-    windows()
+  if (doplot)  windows()
   	mtry_default=if (!is.null(mydata_training[,response_var_index]) && !is.factor(mydata_training[,response_var_index]))
              max(floor(ncol(mydata_training[,-dontuse])/3), 1) else floor(sqrt(ncol(mydata_training[,-dontuse]))) #default mtry of RF
     tune_r=tuneRF(x=mydata_training[,-dontuse],y=mydata_training[,response_var_index], ntreeTry=1000, stepFactor=mtry_default/(mtry_default-max(1,mtry_default/4)), improve = 0, trace=TRUE, plot=doplot)
@@ -83,7 +83,7 @@ if (mtrybest=="tune")   #tune mtry-parameter for randomForest
     {
       windows()
       varImpPlot(rf_model, sort=TRUE, type=1)
-      savePlot(filename=paste("../saved_plots/",gauge_name,"_importance.wmf",sep=""),type="wmf")
+      savePlot(filename=paste("../saved_plots/",gauge_name,"_importance.wmf",sep=""), type="wmf")
     }  
   }   else #build actual model
 	  rf_model=  quantregForest(mydata_training[,-dontuse], mydata_training[,response_var_index], mtry = mtrybest, ntree = ntree, nodesize=5, keep.inbag=TRUE)
@@ -129,12 +129,12 @@ print("apply model (full training period)"); flush.console()
   nash_OOB_full = nashS(prediction_OOB, mydata_training[,response_var_index])        #Nash-Sutcliffe-index of OOB-predictions of full dataset
   rmse_OOB_full = sqrt(mean((prediction_OOB - mydata_training[,response_var_index])^2)) #store rmse
   print(paste("NS_oob:",nash_OOB_full,"; RMSE_OOB:", rmse_OOB_full))
-	if (doplot)
+  if (doplot)
 	{
     windows(height=5,width=5)
     maxssc= max(max(mydata_training[,response_var_index]), max(prediction_OOB))
-    plot(mydata_training[,response_var_index],prediction_OOB,xlab="measured [g/l]",ylab="predicted [g/l]",main=paste("OOB-predictions for full training dataset",response_variable),
-         xlim=c(0, maxssc),     ylim=c(0, maxssc))
+    plot(mydata_training[, response_var_index], prediction_OOB, xlab="measured [g/l]", ylab="predicted [g/l]", main=paste("OOB-predictions for full training dataset", response_variable),
+         xlim=c(0, maxssc),     ylim=c(0, maxssc), log=ifelse(logplot, "xy", ""))
   	if (plotWhiskers & exists("tt"))
   	{
       for (i in 1: nrow(tt))
@@ -159,7 +159,7 @@ print("apply model (full training period)"); flush.console()
 	if (n_valid_periods==0) return()
 # crosswise validation of model
   print("loading ancillary data"); flush.console()
-  load(file=paste("../3_predictor_generation/ancillary_data_",tres,".RData",sep=""))     #load entire dataset
+  load(file=paste("../2_predictor_generation/ancillary_data_",tres,".RData",sep=""))     #load entire dataset
 
   obsolete_columns  = which(!(names(mydata) %in% c(dimnames(best_model$importance)[[1]],response_variable,"datenum")))
   for (i in rev(obsolete_columns))
@@ -199,11 +199,12 @@ print("apply model (full training period)"); flush.console()
     #test data
     test_index_from =  1 + round((test_period - 1)/n_valid_periods * nrow(mydata)) #index of start of test period
     test_index_to   =  round((test_period    )/n_valid_periods * nrow(mydata)) #index of end of test period
-    test_index      =  array(FALSE, nrow(mydata)) #logical index vector
+    test_index      =  array(FALSE, nrow(mydata)) #logical index vector indicating belongingness to test period
     test_index[test_index_from:test_index_to] = TRUE   #define test period
 
-    test_index[test_index_from:test_index_to] = (mydata$julian_day[test_index_from:test_index_to] >=152) &
-                                                (mydata$julian_day[test_index_from:test_index_to] <=350)       #define test period
+    
+#    test_index[test_index_from:test_index_to] = (mydata$julian_day[test_index_from:test_index_to] >=152) &
+#                                                (mydata$julian_day[test_index_from:test_index_to] <=350)       #define test period based on season
     mydata_test_x  = mydata[ test_index ,]            
     test_period_dates = rbind(test_period_dates, data.frame(from=mydata$datenum[test_index_from], to=mydata$datenum[test_index_to]))
     

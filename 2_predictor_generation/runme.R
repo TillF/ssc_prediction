@@ -2,9 +2,12 @@
  
 source("../settings.R")
 
-precip_data_file = sub(precip_data_file, pattern = "\\..*$", replacement = "")
-precip_data_file = sub(precip_data_file, pattern = ".*/([^/]+)$", replacement = "\\1", perl = TRUE)
-precip_data_file = paste0("1_rainfall_correction/",precip_data_file,"_corrected.txt")
+# precip_data_file = sub(precip_data_file, pattern = "\\..*$", replacement = "")
+# precip_data_file = sub(precip_data_file, pattern = ".*/([^/]+)$", replacement = "\\1", perl = TRUE)
+# precip_data_file = paste0("1_rainfall_correction/",precip_data_file,"_corrected.txt")
+
+#precip_data_file <- basename(precip_data_file)      # nur Dateiname
+#precip_data_file <- tools::file_path_sans_ext(precip_data_file) # Endung entfernen
 
 precip_data = read.table(paste("../",precip_data_file, sep=""), header = TRUE, sep = "\t", dec = ".", na.strings = c("NaN","NA"), stringsAsFactors=F)
 precip_data$datenum    = as.POSIXct(strptime(precip_data$date, format=fmt_precip, tz="GMT"))  #convert string to date
@@ -48,9 +51,9 @@ rm(contiguous_time)
 #aggregation_steps_factor:  progression factor of aggregation time between levels
 
 anc_predictors_settings= data.frame(
-  name=c(rain_gauges, NULL),
-  n_aggregation_levels = c(rep(9, length(rain_gauges)),  NULL),
-  aggregation_steps_factor = c(rep(3, length(rain_gauges)), NULL),
+  name=c(rain_gauges, "discharge"),
+  n_aggregation_levels = c(rep(9, length(rain_gauges)),  9),
+  aggregation_steps_factor = c(rep(1.5, length(rain_gauges)), 1.5),
   stringsAsFactors = FALSE     
 )
 comp_time_range=function(aggregation_steps_factor, n_aggregation_levels) #compute number of timesteps the ancillary predictors look into the past

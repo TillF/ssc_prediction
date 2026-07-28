@@ -6,9 +6,10 @@
 
   source("../apply_model_mc_ssc_q.R")
 
-  for (target_var in c("ssc", "discharge")) #load models for all target variables
+  #for (target_var in c("ssc", "discharge")) #load models for all target variables
+  for (target_var in c("ssc")) #load models for all target variables
   {
-    model_file = paste0("../../5_model_building/model_", target_var,".RData")
+    model_file = paste0("../../4_model_building/model_", target_var,".RData")
     multi_model_file = sub(model_file, pattern = "\\.RData", repl="_multi.RData")
     model_name = paste0("qrf_model_", target_var)  #name for model of target variable
     
@@ -48,6 +49,6 @@
   set.seed(seed) #for making results reproducable independent of MC-randomness
   ##call MC-model
   xx = apply_model_mc(gauge_name=gauge_name, nrealisations=nrealisations, q_conf=q_conf, subset_periods=c(flood_period),individual=FALSE, verbose=verbose,
-      predictordata=paste("../../3_predictor_generation/ancillary_data_",tres,".RData",sep=""), iqr=iqr, write_dist=write_dist,overwrite=overwrite, do_interfloods=do_interfloods)
+      predictordata=paste("../../2_predictor_generation/ancillary_data_",tres,".RData",sep=""), iqr=iqr, write_dist=write_dist,overwrite=overwrite, do_interfloods=do_interfloods)
 
 

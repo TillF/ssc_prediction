@@ -15,6 +15,31 @@
 
   gauge_name="h1" #name of discharge gauge
   
+  #re-define windows() for non-Windows-systems
+  if (Sys.info()["sysname"] == "Windows") {
+    windows <- function(...) {
+      base::windows(...)
+    }
+  } else {
+    windows <- function(...) {
+      x11(...)
+    }
+  }
+
+  #redefine savePlot(), as it doesn't store vector graphics under linux
+  if (Sys.info()["sysname"] == "Windows") {
+    #keep as is
+  } else {
+    savePlot <- function(filename, type) {
+      rec = recordPlot() #record the current plot
+      filename = sub(filename, pattern="\\.wmf$", repl=".pdf")
+      pdf(filename, width = 8, height = 6) #open new grafic device
+      replayPlot(rec)
+      dev.off()
+    }
+  }  
+  
+  
 ##4_model_building
   mtrybest = "tune" #RF-parameter, set to "tune" to auto-adjust or a fixed value (1 to number of predictors)
   doplot = FALSE    #enable/disable validation plots
@@ -33,7 +58,7 @@
   flood_periods = 1:16 ##selection of flood periods that will be treated (according to flood_numbering.txt)
   do_interfloods = FALSE #should the periods between the floods be treated, too?
   nrealisations=250 #number of MC-realisations to make for each period
-  q_conf=1.00 #quantile range used for drawing the random quantile
+  q_conf=.95 #quantile range used for drawing the random quantile
   verbose=TRUE #enable progress messages
   iqr=TRUE # optional output of IQR-values of all realisations of each timestep
   write_dist=FALSE # optional output of entire sampled distribution of each timestep (call with write_dist=TRUE)
