@@ -29,7 +29,7 @@
   for (target_var in c("ssc", "discharge"))
   {
     # load training data
-    org_data_file = paste0("../3_predictor_generation/ancillary_data_",tres,"_train_", target_var,".RData") 
+    org_data_file = paste0("../2_predictor_generation/ancillary_data_",tres,"_train_", target_var,".RData") 
     load(org_data_file)     #load training data
     print("predictor data loaded"); flush.console()
     mydata_training_org = mydata_training

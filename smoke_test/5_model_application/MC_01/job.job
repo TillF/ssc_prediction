@@ -1,0 +1,15 @@
+#!/bin/bash
+#SBATCH --job-name=MC_01 #name of job
+#SBATCH --comment="some comments"
+#SBATCH --time 0-100:00 # time (D-HH:MM) Time your job needs to execute
+##SBATCH --partition Spc # partition (queue)
+#SBATCH --output=slurm-%j.%N.out # STDOUT
+#SBATCH --error=slurm-%j.%N.err # STDERR
+#SBATCH -n 1
+#SBATCH --mem-per-cpu=4000
+#SBATCH --mail-user=francke@uni-potsdam.de
+#SBATCH --mail-type=END,FAIL
+#SBATCH -C intel # use only nodes with Intel-processors - this is necessary as the AMD nodes crash with the packages compiled on Intel
+#module load lang/R/3.6.3-foss-2020a
+module load lang/R/4.0.4-foss-2020b
+R -f call_mc.r --vanilla --slave > console.out

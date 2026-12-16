@@ -1,0 +1,11 @@
+# large step-2 ASCII dump (regenerate locally; see instructions.md)
+/2_predictor_generation/ancillary_data_5.txt
+
+# generated MC application directories (root pipeline only; smoke_test outputs are tracked)
+/5_model_application/MC_*/
+
+# R editor/history junk
+.Rhistory
+*.log
+*.Rout
+*.Rdata

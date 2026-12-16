@@ -1,16 +1,16 @@
 ##user settings
 
 ##input
-	tres= as.difftime(15,units="mins") ##temporal resolution of input files  (Q, P) and desired output [min]
+	tres= as.difftime(5,units="mins") ##temporal resolution of input files (Q, P) and desired output [min]
 
 
-	precip_data_file = "0_data\\TESP_15minres_2010_2011.txt"    #input file containing (mutiple) rainfall series
-	fmt_precip = "d.%m.%Y %H:%M" #input format of date column, eg "%Y-%m-%d %H:%M" or "%d.%m.%Y %H:%M"
+	precip_data_file = "0_data/TESP_5minres_2007_2010.txt"    #input file containing (multiple) rainfall series
+	fmt_precip = "%d.%m.%Y %H:%M" #input format of date column, eg "%Y-%m-%d %H:%M" or "%d.%m.%Y %H:%M"
 
-	discharge_data_file = "0_data\\H1_discharge_puebla.txt" #input file containing discahrge time series (single gauge)
+	discharge_data_file = "0_data/H1_discharge.txt" #input file containing discharge time series (single gauge)
 	fmt_discharge = "%d.%m.%Y %H:%M" #input format of date column
 
-	ssc_data_file    = "0_data\\H1_ssc_puebla.txt" #input file containing intermittent SSC samples (single gauge)
+	ssc_data_file    = "0_data/H1_ssc.txt" #input file containing intermittent SSC samples (single gauge)
 	fmt_ssc = "%d.%m.%Y %H:%M"  #input format of date column
 
   gauge_name="h1" #name of discharge gauge
@@ -55,9 +55,9 @@
 
 ##5_model_application
   n_slaves = 1 #number of slaves available (that many replicate directories will be generated)
-  flood_periods = 1:16 ##selection of flood periods that will be treated (according to flood_numbering.txt)
+  flood_periods = 1 ##selection of flood periods that will be treated (according to flood_numbering.txt); example window has one period
   do_interfloods = FALSE #should the periods between the floods be treated, too?
-  nrealisations=250 #number of MC-realisations to make for each period
+  nrealisations=25 #number of MC-realisations to make for each period (kept small for the example)
   q_conf=.95 #quantile range used for drawing the random quantile
   verbose=TRUE #enable progress messages
   iqr=TRUE # optional output of IQR-values of all realisations of each timestep

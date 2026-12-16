@@ -19,7 +19,7 @@ for (i in 6:nrow(flood_numbering))
   }
   print(paste("reading",source_dir)); flush.console()
   tt=read.table(file=paste(source_dir,"/flood_periods_quantForest_",gauge_name,"_ssc_q.txt",sep=""),header=T,sep="\t")  #read reconstructed hydro- and sedigraphs
-  tt$datenum=as.POSIXct(strptime(tt$date,"%Y-%m-%d %H:%M:%S"),tz="GMT")
+  tt$datenum=as.POSIXct(strptime(tt$date,"%Y-%m-%d %H:%M"),tz="GMT")
   tt$date =NULL
   timeseries=rbind(timeseries,tt)
 }

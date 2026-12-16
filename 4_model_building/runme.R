@@ -8,7 +8,7 @@
 # load necessary packages
 	library(randomForest)
 	library(quantregForest)
-  source("build_validate_model.R")
+  source("build_validate_model2.R")
   
 
 #SSC

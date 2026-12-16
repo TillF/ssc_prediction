@@ -7,6 +7,7 @@
   source("../apply_model_mc_ssc_q.R")
 
   #for (target_var in c("ssc", "discharge")) #load models for all target variables
+  qrf_model_ssc <- NULL; qrf_model_discharge <- NULL  #ensure both models exist, even if not loaded (the loop below only covers ssc)
   for (target_var in c("ssc")) #load models for all target variables
   {
     model_file = paste0("../../4_model_building/model_", target_var,".RData")
@@ -25,7 +26,7 @@
       load(file = model_file)       #load discharge-model from file (must be named "best_model_discharge" or adjust name of model in next line)
       assign(x = model_name, value = list(best_model))
       rm(best_model)
-	  print(paste0(multi_model_file," loaded."))
+	  print(paste0(model_file," loaded."))
     } else
 	{
 		assign(x = model_name, value = NULL) #no model for discharge available
