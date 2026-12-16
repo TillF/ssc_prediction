@@ -1,0 +1,13 @@
+# Normalize text files to LF in the repository and check them out as LF on
+# every platform. This keeps the working tree and the committed content in
+# sync so line-ending differences do not show up as spurious diffs.
+* text=auto eol=lf
+
+# Explicitly mark the binary outputs so text=auto never touches them.
+*.RData   binary
+*.pdf     binary
+*.Rdata   binary
+*.rds     binary
+*.png     binary
+*.jpg     binary
+*.wmf     binary
